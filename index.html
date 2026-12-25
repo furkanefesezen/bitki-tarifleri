@@ -89,6 +89,18 @@
       object-fit: cover;
       flex-shrink: 0;
     }
+    .gorsel-yok {
+      width: 102px;
+      height: 112px;
+      background: #e3f2e8;
+      color: #2d6a4f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
     .kart-icerik {
       padding: 10px 12px;
       display: flex;
@@ -170,6 +182,7 @@
     const SUPABASE_KEY = 'sb_publishable_ejUVrpDbPmWULnxRxoKoZg_FWPzBumz';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    // Kendi Supabase Storage veya seçtiğin gerçek çay görsellerinin URL'lerini buraya yazabilirsin.
     const YEDEK_TARIFLER = [
       {
         id: 1,
@@ -177,7 +190,7 @@
         etki_alani: 'Boğaz Rahatlatma',
         malzemeler: '• 1 tutam ıhlamur\n• 2 dilim taze zencefil\n• 1 dilim limon\n• 1 bardak sıcak su',
         hazirlanis: '1. Ihlamur ve zencefili fincana koy.\n2. Kaynar suyu ekleyip 8-10 dakika demle.\n3. Süzüp limon dilimi ekle.',
-        gorsel_url: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80',
+        gorsel_url: '',
         uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. İlaç kullananlar veya hamileler doktora danışmalıdır.'
       },
       {
@@ -186,7 +199,7 @@
         etki_alani: 'Mide ve Sindirim',
         malzemeler: '• 1 tatlı kaşığı papatya\n• 1 tatlı kaşığı kuru nane\n• 1 bardak sıcak su',
         hazirlanis: '1. Bitkileri fincana al.\n2. Kaynar su döküp üzerini kapat.\n3. 7 dakika demleyip süzerek iç.',
-        gorsel_url: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80',
+        gorsel_url: '',
         uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. Alerji durumlarında dikkatli olunmalıdır.'
       },
       {
@@ -195,8 +208,17 @@
         etki_alani: 'Sakinleşme ve Uyku',
         malzemeler: '• 1 tatlı kaşığı melisa\n• 3-4 adet lavanta tomurcuğu\n• 1 bardak sıcak su',
         hazirlanis: '1. Melisa ve lavantayı fincana koy.\n2. Sıcak su ekleyip 6-7 dakika demle.\n3. Süzerek akşam tüket.',
-        gorsel_url: 'https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&w=800&q=80',
+        gorsel_url: '',
         uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. Düzenli ilaç kullananlar doktora danışmalıdır.'
+      },
+      {
+        id: 4,
+        baslik: 'Kuşburnu ve Hibiskus Çayı',
+        etki_alani: 'Kış Desteği',
+        malzemeler: '• 1 tatlı kaşığı kuru kuşburnu\n• 1 çay kaşığı hibiskus\n• 1 bardak sıcak su',
+        hazirlanis: '1. Kuşburnu ve hibiskusu fincana koy.\n2. Kaynar su ekleyip 10 dakika demle.\n3. Süzerek tüket.',
+        gorsel_url: '',
+        uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. Tansiyon veya ilaç kullanımı varsa doktora danışılmalıdır.'
       }
     ];
 
@@ -275,7 +297,9 @@
         <div class="liste">
           ${filtreli.length ? filtreli.map(t => `
             <div class="kart" data-id="${t.id}">
-              ${t.gorsel_url ? `<img src="${t.gorsel_url}" alt="${t.baslik}" />` : ''}
+              ${t.gorsel_url
+                ? `<img src="${t.gorsel_url}" alt="${t.baslik}" />`
+                : `<div class="gorsel-yok">Bitki</div>`}
               <div class="kart-icerik">
                 <span class="etiket">${t.etki_alani || 'Genel'}</span>
                 <div class="kart-baslik">${t.baslik}</div>
