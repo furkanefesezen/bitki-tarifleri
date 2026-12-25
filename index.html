@@ -150,6 +150,24 @@
       margin-top: 12px;
       border: 1px solid #e1ece4;
     }
+    .etki-kutu {
+      background: #edf7f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      border: 1px solid #c6e2cf;
+    }
+    .etki-kutu h3 {
+      font-size: 16px;
+      color: #1b4332;
+      margin-bottom: 6px;
+    }
+    .etki-kutu p {
+      font-size: 14px;
+      color: #20382c;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
     .kutu h3 {
       font-size: 16px;
       color: #1b4332;
@@ -182,12 +200,12 @@
     const SUPABASE_KEY = 'sb_publishable_ejUVrpDbPmWULnxRxoKoZg_FWPzBumz';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Kendi Supabase Storage veya seçtiğin gerçek çay görsellerinin URL'lerini buraya yazabilirsin.
     const YEDEK_TARIFLER = [
       {
         id: 1,
         baslik: 'Ihlamur, Zencefil ve Limon Çayı',
         etki_alani: 'Boğaz Rahatlatma',
+        etki_detay: 'Ihlamur boğazı yumuşatmaya yardımcı olurken zencefil sıcak ve ferahlatıcı bir etki sunar; limon ise içeceğe ferahlık katar. Özellikle soğuk havalarda boğaz kuruluğu ve üşüme hissi olduğunda tercih edilir.',
         malzemeler: '• 1 tutam ıhlamur\n• 2 dilim taze zencefil\n• 1 dilim limon\n• 1 bardak sıcak su',
         hazirlanis: '1. Ihlamur ve zencefili fincana koy.\n2. Kaynar suyu ekleyip 8-10 dakika demle.\n3. Süzüp limon dilimi ekle.',
         gorsel_url: '',
@@ -197,6 +215,7 @@
         id: 2,
         baslik: 'Nane ve Papatya Karışımı',
         etki_alani: 'Mide ve Sindirim',
+        etki_detay: 'Papatya ve nane birlikte sindirimi rahatlatmaya ve yemek sonrası oluşan ağırlık veya gerginlik hissini hafifletmeye destek olur. Midenin daha sakin hissetmesi için ılık olarak tüketilebilir.',
         malzemeler: '• 1 tatlı kaşığı papatya\n• 1 tatlı kaşığı kuru nane\n• 1 bardak sıcak su',
         hazirlanis: '1. Bitkileri fincana al.\n2. Kaynar su döküp üzerini kapat.\n3. 7 dakika demleyip süzerek iç.',
         gorsel_url: '',
@@ -206,6 +225,7 @@
         id: 3,
         baslik: 'Melisa ve Lavanta Akşam Çayı',
         etki_alani: 'Sakinleşme ve Uyku',
+        etki_detay: 'Melisa ve lavanta aroması günün yorgunluğunu atmaya, zihni sakinleştirmeye ve uykuya geçişi daha huzurlu hale getirmeye yardımcı olur. Akşam saatlerinde ekranlardan uzaklaşırken iyi bir eşlikçidir.',
         malzemeler: '• 1 tatlı kaşığı melisa\n• 3-4 adet lavanta tomurcuğu\n• 1 bardak sıcak su',
         hazirlanis: '1. Melisa ve lavantayı fincana koy.\n2. Sıcak su ekleyip 6-7 dakika demle.\n3. Süzerek akşam tüket.',
         gorsel_url: '',
@@ -215,12 +235,21 @@
         id: 4,
         baslik: 'Kuşburnu ve Hibiskus Çayı',
         etki_alani: 'Kış Desteği',
+        etki_detay: 'Kuşburnu ve hibiskus mayhoş tadıyla ferahlık verir ve özellikle kış aylarında vücudun genel direncini destekleyen bitkisel seçenekler arasında yer alır. Sıcak veya ılık olarak içilebilir.',
         malzemeler: '• 1 tatlı kaşığı kuru kuşburnu\n• 1 çay kaşığı hibiskus\n• 1 bardak sıcak su',
         hazirlanis: '1. Kuşburnu ve hibiskusu fincana koy.\n2. Kaynar su ekleyip 10 dakika demle.\n3. Süzerek tüket.',
         gorsel_url: '',
         uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. Tansiyon veya ilaç kullanımı varsa doktora danışılmalıdır.'
       }
     ];
+
+    function detayliEtkiMetniOlustur(tarif) {
+      if (tarif.etki_detay && tarif.etki_detay.trim()) {
+        return tarif.etki_detay;
+      }
+      const alan = tarif.etki_alani || 'genel rahatlama';
+      return `Bu karışım "${alan}" alanına odaklanır. İçeriğindeki bitkilerin aroması ve sıcak demleme şekli; "${tarif.baslik}" tarifini özellikle ${alan.toLowerCase()} aranan zamanlarda destekleyici bir bitki çayı seçeneği haline getirir. Her bitkinin etkisi kişiden kişiye değişebileceği için ölçülü tüketmek önemlidir.`;
+    }
 
     let tarifler = YEDEK_TARIFLER;
     let seciliKategori = 'Tümü';
@@ -243,11 +272,18 @@
       const app = document.getElementById('app');
 
       if (seciliTarif) {
+        const etkiAciklamasi = detayliEtkiMetniOlustur(seciliTarif);
+
         app.innerHTML = `
           <button class="geri-btn" id="geriBtn">← Menüye Dön</button>
           ${seciliTarif.gorsel_url ? `<img class="detay-gorsel" src="${seciliTarif.gorsel_url}" alt="${seciliTarif.baslik}" />` : ''}
           <span class="etiket">${seciliTarif.etki_alani || 'Bitki Tarifi'}</span>
           <h1 class="baslik" style="margin-top:8px;">${seciliTarif.baslik}</h1>
+
+          <div class="etki-kutu">
+            <h3>Neye İyi Gelir? (Detaylı Etki Bilgisi)</h3>
+            <p>${etkiAciklamasi}</p>
+          </div>
 
           <div class="kutu">
             <h3>Malzemeler</h3>
@@ -274,11 +310,13 @@
       const filtreli = tarifler.filter(t => {
         const katUygun = seciliKategori === 'Tümü' || t.etki_alani === seciliKategori;
         const q = aramaMetni.trim().toLowerCase();
+        const etkiMetni = detayliEtkiMetniOlustur(t).toLowerCase();
         const araUygun =
           !q ||
           (t.baslik && t.baslik.toLowerCase().includes(q)) ||
           (t.etki_alani && t.etki_alani.toLowerCase().includes(q)) ||
-          (t.malzemeler && t.malzemeler.toLowerCase().includes(q));
+          (t.malzemeler && t.malzemeler.toLowerCase().includes(q)) ||
+          etkiMetni.includes(q);
         return katUygun && araUygun;
       });
 
@@ -286,7 +324,7 @@
         <h1 class="baslik">Bitki Çayı & Karışım Menüsü</h1>
         <p class="aciklama">Tarifleri incelemek için karta dokunabilir, kategori veya arama ile filtreleyebilirsin.</p>
 
-        <input class="arama" id="aramaInput" type="text" placeholder="Çay, bitki veya etki alanı ara..." value="${aramaMetni}" />
+        <input class="arama" id="aramaInput" type="text" placeholder="Çay, bitki veya etki ara..." value="${aramaMetni}" />
 
         <div class="kategoriler">
           ${kategoriler.map(k => `
