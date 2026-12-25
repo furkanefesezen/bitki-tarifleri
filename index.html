@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitki Çayı & Karışım Menüsü</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      background: #eef4ef;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .uygulama {
+      width: 100%;
+      max-width: 480px;
+      background: #f6faf7;
+      min-height: 100vh;
+      padding: 18px;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+    }
+    .baslik {
+      font-size: 24px;
+      font-weight: bold;
+      color: #1b4332;
+    }
+    .aciklama {
+      font-size: 13px;
+      color: #4f6d5e;
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+    .arama {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #d5e2d9;
+      background: #ffffff;
+      font-size: 15px;
+      margin-top: 14px;
+      color: #1b4332;
+    }
+    .kategoriler {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 0;
+    }
+    .chip {
+      border: 1px solid #cfe0d5;
+      background: #ffffff;
+      color: #2d6a4f;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.aktif {
+      background: #2d6a4f;
+      color: #ffffff;
+      border-color: #2d6a4f;
+    }
+    .liste {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .kart {
+      display: flex;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid #e1ece4;
+    }
+    .kart img {
+      width: 102px;
+      height: 112px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .kart-icerik {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+    .etiket {
+      align-self: flex-start;
+      background: #e3f2e8;
+      color: #2d6a4f;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .kart-baslik {
+      font-size: 16px;
+      font-weight: bold;
+      color: #163024;
+    }
+    .kart-ozet {
+      font-size: 12px;
+      color: #5c7268;
+      line-height: 1.35;
+    }
+    .geri-btn {
+      background: none;
+      border: none;
+      color: #2d6a4f;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .detay-gorsel {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .kutu {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      border: 1px solid #e1ece4;
+    }
+    .kutu h3 {
+      font-size: 16px;
+      color: #1b4332;
+      margin-bottom: 6px;
+    }
+    .kutu p {
+      font-size: 14px;
+      color: #25332c;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .uyari {
+      background: #fff4d6;
+      border: 1px solid #f2d58b;
+      color: #664d03;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 14px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="uygulama" id="app"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://ejlnihomgmhrnbhlpsdw.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_ejUVrpDbPmWULnxRxoKoZg_FWPzBumz';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const YEDEK_TARIFLER = [
+      {
+        id: 1,
+        baslik: 'Ihlamur, Zencefil ve Limon Çayı',
+        etki_alani: 'Boğaz Rahatlatma',
+        malzemeler: '• 1 tutam ıhlamur\n• 2 dilim taze zencefil\n• 1 dilim limon\n• 1 bardak sıcak su',
+        hazirlanis: '1. Ihlamur ve zencefili fincana koy.\n2. Kaynar suyu ekleyip 8-10 dakika demle.\n3. Süzüp limon dilimi ekle.',
+        gorsel_url: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80',
+        uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. İlaç kullananlar veya hamileler doktora danışmalıdır.'
+      },
+      {
+        id: 2,
+        baslik: 'Nane ve Papatya Karışımı',
+        etki_alani: 'Mide ve Sindirim',
+        malzemeler: '• 1 tatlı kaşığı papatya\n• 1 tatlı kaşığı kuru nane\n• 1 bardak sıcak su',
+        hazirlanis: '1. Bitkileri fincana al.\n2. Kaynar su döküp üzerini kapat.\n3. 7 dakika demleyip süzerek iç.',
+        gorsel_url: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80',
+        uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. Alerji durumlarında dikkatli olunmalıdır.'
+      },
+      {
+        id: 3,
+        baslik: 'Melisa ve Lavanta Akşam Çayı',
+        etki_alani: 'Sakinleşme ve Uyku',
+        malzemeler: '• 1 tatlı kaşığı melisa\n• 3-4 adet lavanta tomurcuğu\n• 1 bardak sıcak su',
+        hazirlanis: '1. Melisa ve lavantayı fincana koy.\n2. Sıcak su ekleyip 6-7 dakika demle.\n3. Süzerek akşam tüket.',
+        gorsel_url: 'https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&w=800&q=80',
+        uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. Düzenli ilaç kullananlar doktora danışmalıdır.'
+      }
+    ];
+
+    let tarifler = YEDEK_TARIFLER;
+    let seciliKategori = 'Tümü';
+    let aramaMetni = '';
+    let seciliTarif = null;
+
+    async function verileriYukle() {
+      const { data, error } = await supabaseClient
+        .from('tarifler')
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        tarifler = data;
+      }
+      ekraniCiz();
+    }
+
+    function ekraniCiz() {
+      const app = document.getElementById('app');
+
+      if (seciliTarif) {
+        app.innerHTML = `
+          <button class="geri-btn" id="geriBtn">← Menüye Dön</button>
+          ${seciliTarif.gorsel_url ? `<img class="detay-gorsel" src="${seciliTarif.gorsel_url}" alt="${seciliTarif.baslik}" />` : ''}
+          <span class="etiket">${seciliTarif.etki_alani || 'Bitki Tarifi'}</span>
+          <h1 class="baslik" style="margin-top:8px;">${seciliTarif.baslik}</h1>
+
+          <div class="kutu">
+            <h3>Malzemeler</h3>
+            <p>${seciliTarif.malzemeler || ''}</p>
+          </div>
+
+          <div class="kutu">
+            <h3>Hazırlanışı</h3>
+            <p>${seciliTarif.hazirlanis || ''}</p>
+          </div>
+
+          <div class="uyari">
+            <strong>Önemli Bilgi:</strong> ${seciliTarif.uyari || 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez.'}
+          </div>
+        `;
+        document.getElementById('geriBtn').onclick = () => {
+          seciliTarif = null;
+          ekraniCiz();
+        };
+        return;
+      }
+
+      const kategoriler = ['Tümü', ...new Set(tarifler.map(t => t.etki_alani).filter(Boolean))];
+      const filtreli = tarifler.filter(t => {
+        const katUygun = seciliKategori === 'Tümü' || t.etki_alani === seciliKategori;
+        const q = aramaMetni.trim().toLowerCase();
+        const araUygun =
+          !q ||
+          (t.baslik && t.baslik.toLowerCase().includes(q)) ||
+          (t.etki_alani && t.etki_alani.toLowerCase().includes(q)) ||
+          (t.malzemeler && t.malzemeler.toLowerCase().includes(q));
+        return katUygun && araUygun;
+      });
+
+      app.innerHTML = `
+        <h1 class="baslik">Bitki Çayı & Karışım Menüsü</h1>
+        <p class="aciklama">Tarifleri incelemek için karta dokunabilir, kategori veya arama ile filtreleyebilirsin.</p>
+
+        <input class="arama" id="aramaInput" type="text" placeholder="Çay, bitki veya etki alanı ara..." value="${aramaMetni}" />
+
+        <div class="kategoriler">
+          ${kategoriler.map(k => `
+            <button class="chip ${k === seciliKategori ? 'aktif' : ''}" data-kat="${k}">${k}</button>
+          `).join('')}
+        </div>
+
+        <div class="liste">
+          ${filtreli.length ? filtreli.map(t => `
+            <div class="kart" data-id="${t.id}">
+              ${t.gorsel_url ? `<img src="${t.gorsel_url}" alt="${t.baslik}" />` : ''}
+              <div class="kart-icerik">
+                <span class="etiket">${t.etki_alani || 'Genel'}</span>
+                <div class="kart-baslik">${t.baslik}</div>
+                <div class="kart-ozet">${(t.malzemeler || '').replace(/\n/g, ' · ')}</div>
+              </div>
+            </div>
+          `).join('') : `<div class="kutu"><p>Uygun tarif bulunamadı.</p></div>`}
+        </div>
+      `;
+
+      const aramaEl = document.getElementById('aramaInput');
+      aramaEl.oninput = (e) => {
+        aramaMetni = e.target.value;
+        ekraniCiz();
+        const yeniArama = document.getElementById('aramaInput');
+        yeniArama.focus();
+        yeniArama.setSelectionRange(yeniArama.value.length, yeniArama.value.length);
+      };
+
+      document.querySelectorAll('.chip').forEach(btn => {
+        btn.onclick = () => {
+          seciliKategori = btn.getAttribute('data-kat');
+          ekraniCiz();
+        };
+      });
+
+      document.querySelectorAll('.kart').forEach(kart => {
+        kart.onclick = () => {
+          const id = kart.getAttribute('data-id');
+          seciliTarif = tarifler.find(item => String(item.id) === String(id));
+          ekraniCiz();
+        };
+      });
+    }
+
+    ekraniCiz();
+    verileriYukle();
+  </script>
+</body>
+</html>
