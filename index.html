@@ -3,192 +3,702 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bitki Çayı & Karışım Menüsü</title>
+  <title>Bitki Çayı &amp; Karışım Menüsü</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --bg-outer: #e9efe9;
+      --bg-app: #f7f9f6;
+      --surface: #ffffff;
+      --surface-soft: #eef4ef;
+      --primary: #214e3a;
+      --primary-hover: #173a2b;
+      --primary-soft: #dceae0;
+      --text-main: #182c22;
+      --text-muted: #52695d;
+      --border: #d8e3da;
+      --warning-bg: #fff8e6;
+      --warning-border: #eed38d;
+      --warning-text: #654a0b;
+      --danger-bg: #fef0ee;
+      --danger-text: #8c2d23;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-soft: 0 8px 28px rgba(24, 44, 34, 0.06);
+      --shadow-card: 0 2px 10px rgba(24, 44, 34, 0.04);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
+
     body {
-      background: #eef4ef;
+      background: radial-gradient(circle at top, #f0f5ef 0%, var(--bg-outer) 100%);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       display: flex;
       justify-content: center;
       min-height: 100vh;
     }
+
     .uygulama {
       width: 100%;
-      max-width: 480px;
-      background: #f6faf7;
+      max-width: 520px;
+      background: var(--bg-app);
       min-height: 100vh;
-      padding: 18px;
-      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      position: relative;
     }
+
+    .ust-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 249, 246, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 18px 18px 10px;
+      border-bottom: 1px solid rgba(216, 227, 218, 0.65);
+    }
+
+    .baslik-satir {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
     .baslik {
-      font-size: 24px;
-      font-weight: bold;
-      color: #1b4332;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
     }
+
     .aciklama {
       font-size: 13px;
-      color: #4f6d5e;
-      margin-top: 5px;
-      line-height: 1.4;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.45;
     }
+
+    .durum-rozeti {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .arama-sarici {
+      position: relative;
+      margin-top: 12px;
+    }
+
+    .arama-ikon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
     .arama {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid #d5e2d9;
-      background: #ffffff;
-      font-size: 15px;
-      margin-top: 14px;
-      color: #1b4332;
+      padding: 11px 36px 11px 38px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
+
+    .arama:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(33, 78, 58, 0.1);
+    }
+
+    .arama-temizle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--surface-soft);
+      border: none;
+      color: var(--text-muted);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .arama-temizle.goster {
+      display: flex;
+    }
+
     .kategoriler {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
-      padding: 12px 0;
+      padding: 11px 0 2px;
+      scrollbar-width: none;
     }
+    .kategoriler::-webkit-scrollbar {
+      display: none;
+    }
+
     .chip {
-      border: 1px solid #cfe0d5;
-      background: #ffffff;
-      color: #2d6a4f;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
       padding: 7px 13px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: bold;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip.aktif {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .icerik {
+      padding: 14px 18px 28px;
+      flex: 1;
+    }
+
+    .gunun-karti {
+      background: linear-gradient(135deg, #214e3a 0%, #2f6b50 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(33, 78, 58, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gunun-etiket {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+    }
+
+    .gunun-baslik {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .gunun-meta {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .gunun-ok {
+      background: rgba(255, 255, 255, 0.16);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+
+    .ruh-hali-kutusu {
+      margin-bottom: 14px;
+    }
+
+    .bolum-mini-baslik {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 7px;
+    }
+
+    .ruh-hali-liste {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .ruh-hali-liste::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ruh-btn {
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
       white-space: nowrap;
     }
-    .chip.aktif {
-      background: #2d6a4f;
-      color: #ffffff;
-      border-color: #2d6a4f;
+    .ruh-btn.aktif {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
     }
+
     .liste {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin-top: 4px;
     }
+
     .kart {
       display: flex;
-      background: #ffffff;
-      border-radius: 14px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
       overflow: hidden;
       cursor: pointer;
-      border: 1px solid #e1ece4;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.12s, border-color 0.15s;
+      position: relative;
     }
+
+    .kart:hover {
+      border-color: #b7cdbe;
+      transform: translateY(-1px);
+    }
+
     .kart img {
-      width: 102px;
-      height: 112px;
+      width: 104px;
+      height: 120px;
       object-fit: cover;
       flex-shrink: 0;
     }
-    .gorsel-yok {
-      width: 102px;
-      height: 112px;
-      background: #e3f2e8;
-      color: #2d6a4f;
+
+    .gorsel-yer-tutucu {
+      width: 104px;
+      height: 120px;
+      flex-shrink: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-weight: bold;
-      font-size: 13px;
-      flex-shrink: 0;
+      gap: 6px;
+      background: linear-gradient(155deg, #e1efe5 0%, #c8e0d0 100%);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
     }
+
     .kart-icerik {
-      padding: 10px 12px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 5px;
+      flex: 1;
+      min-width: 0;
     }
+
+    .kart-ust-satir {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
     .etiket {
       align-self: flex-start;
-      background: #e3f2e8;
-      color: #2d6a4f;
+      background: var(--surface-soft);
+      color: var(--primary);
       font-size: 11px;
-      font-weight: bold;
+      font-weight: 700;
       padding: 3px 8px;
-      border-radius: 8px;
+      border-radius: 7px;
+      white-space: nowrap;
     }
-    .kart-baslik {
-      font-size: 16px;
-      font-weight: bold;
-      color: #163024;
-    }
-    .kart-ozet {
-      font-size: 12px;
-      color: #5c7268;
-      line-height: 1.35;
-    }
-    .geri-btn {
+
+    .fav-btn {
       background: none;
       border: none;
-      color: #2d6a4f;
-      font-size: 15px;
-      font-weight: bold;
       cursor: pointer;
-      margin-bottom: 12px;
+      font-size: 17px;
+      line-height: 1;
+      padding: 2px 4px;
+      color: #9cb0a5;
+      transition: transform 0.12s, color 0.12s;
     }
+
+    .fav-btn.aktif {
+      color: #d04848;
+    }
+
+    .fav-btn:active {
+      transform: scale(1.2);
+    }
+
+    .kart-baslik {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .kart-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kafein-rozet {
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #edf5ef;
+      color: #2c6648;
+    }
+
+    .kart-ozet {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Skeleton Yükleme */
+    .skeleton-kart {
+      height: 120px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, #e7efe9 25%, #f2f6f3 50%, #e7efe9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Detay Ekranı */
+    .detay-ust-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 249, 246, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(216, 227, 218, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .geri-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detay-fav-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .detay-fav-btn.aktif {
+      border-color: #eab3b3;
+      background: #fff5f5;
+      color: #b53434;
+    }
+
+    .detay-hero {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: linear-gradient(155deg, #214e3a 0%, #3d7559 100%);
+      color: #ffffff;
+    }
+
     .detay-gorsel {
       width: 100%;
-      height: 210px;
+      height: 220px;
       object-fit: cover;
-      border-radius: 14px;
-      margin-bottom: 12px;
+      display: block;
     }
+
+    .detay-hero-yazi {
+      padding: 18px 16px;
+    }
+
+    .detay-gorsel + .detay-hero-yazi {
+      position: absolute;
+      inset: auto 0 0 0;
+      background: linear-gradient(to top, rgba(16, 36, 26, 0.92), rgba(16, 36, 26, 0));
+      padding: 40px 16px 16px;
+    }
+
+    .detay-baslik {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      margin-top: 6px;
+      line-height: 1.2;
+    }
+
+    .detay-meta-satir {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .meta-hap {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
     .kutu {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 12px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
       margin-top: 12px;
-      border: 1px solid #e1ece4;
+      border: 1px solid var(--border);
     }
+
     .etki-kutu {
-      background: #edf7f0;
-      border-radius: 12px;
-      padding: 12px;
+      background: #edf6ef;
+      border-radius: var(--radius-md);
+      padding: 14px;
       margin-top: 12px;
-      border: 1px solid #c6e2cf;
+      border: 1px solid #c5decc;
     }
-    .etki-kutu h3 {
-      font-size: 16px;
-      color: #1b4332;
-      margin-bottom: 6px;
+
+    .kutu h3, .etki-kutu h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 16.5px;
+      color: var(--primary);
+      margin-bottom: 8px;
     }
-    .etki-kutu p {
+
+    .kutu p, .etki-kutu p {
       font-size: 14px;
-      color: #20382c;
+      color: var(--text-main);
       line-height: 1.55;
       white-space: pre-line;
     }
-    .kutu h3 {
-      font-size: 16px;
-      color: #1b4332;
-      margin-bottom: 6px;
+
+    /* Porsiyon Çarpanı */
+    .porsiyon-satir {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
     }
-    .kutu p {
+
+    .porsiyon-butonlar {
+      display: flex;
+      gap: 6px;
+    }
+
+    .porsiyon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .porsiyon-btn.aktif {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Malzeme Kontrol Listesi */
+    .malzeme-liste {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .malzeme-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
       font-size: 14px;
-      color: #25332c;
-      line-height: 1.5;
-      white-space: pre-line;
+      line-height: 1.4;
+      cursor: pointer;
     }
+
+    .malzeme-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .malzeme-item.isaretli span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Demleme Zamanlayıcısı */
+    .zamanlayici-kutu {
+      background: linear-gradient(145deg, #ffffff 0%, #f1f7f3 100%);
+      border: 1px solid #c5decc;
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .zamanlayici-sure {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.03em;
+      margin: 6px 0 12px;
+    }
+
+    .zamanlayici-kontroller {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .zmn-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .zmn-btn-ana {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .zmn-btn-ikincil {
+      background: var(--surface-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .zmn-durum {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
     .uyari {
-      background: #fff4d6;
-      border: 1px solid #f2d58b;
-      color: #664d03;
-      padding: 12px;
-      border-radius: 12px;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      padding: 13px;
+      border-radius: var(--radius-md);
       margin-top: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 12px;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.5;
+    }
+
+    .bos-durum {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
     }
   </style>
 </head>
@@ -208,6 +718,9 @@
         etki_detay: 'Ihlamur boğazı yumuşatmaya yardımcı olurken zencefil sıcak ve ferahlatıcı bir etki sunar; limon ise içeceğe ferahlık katar. Özellikle soğuk havalarda boğaz kuruluğu ve üşüme hissi olduğunda tercih edilir.',
         malzemeler: '• 1 tutam ıhlamur\n• 2 dilim taze zencefil\n• 1 dilim limon\n• 1 bardak sıcak su',
         hazirlanis: '1. Ihlamur ve zencefili fincana koy.\n2. Kaynar suyu ekleyip 8-10 dakika demle.\n3. Süzüp limon dilimi ekle.',
+        demleme_dk: 9,
+        sicaklik: '95°C',
+        kafeinsiz: true,
         gorsel_url: '',
         uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. İlaç kullananlar veya hamileler doktora danışmalıdır.'
       },
@@ -218,6 +731,9 @@
         etki_detay: 'Papatya ve nane birlikte sindirimi rahatlatmaya ve yemek sonrası oluşan ağırlık veya gerginlik hissini hafifletmeye destek olur. Midenin daha sakin hissetmesi için ılık olarak tüketilebilir.',
         malzemeler: '• 1 tatlı kaşığı papatya\n• 1 tatlı kaşığı kuru nane\n• 1 bardak sıcak su',
         hazirlanis: '1. Bitkileri fincana al.\n2. Kaynar su döküp üzerini kapat.\n3. 7 dakika demleyip süzerek iç.',
+        demleme_dk: 7,
+        sicaklik: '90°C',
+        kafeinsiz: true,
         gorsel_url: '',
         uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. Alerji durumlarında dikkatli olunmalıdır.'
       },
@@ -228,6 +744,9 @@
         etki_detay: 'Melisa ve lavanta aroması günün yorgunluğunu atmaya, zihni sakinleştirmeye ve uykuya geçişi daha huzurlu hale getirmeye yardımcı olur. Akşam saatlerinde ekranlardan uzaklaşırken iyi bir eşlikçidir.',
         malzemeler: '• 1 tatlı kaşığı melisa\n• 3-4 adet lavanta tomurcuğu\n• 1 bardak sıcak su',
         hazirlanis: '1. Melisa ve lavantayı fincana koy.\n2. Sıcak su ekleyip 6-7 dakika demle.\n3. Süzerek akşam tüket.',
+        demleme_dk: 6,
+        sicaklik: '85°C',
+        kafeinsiz: true,
         gorsel_url: '',
         uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. Düzenli ilaç kullananlar doktora danışmalıdır.'
       },
@@ -238,78 +757,180 @@
         etki_detay: 'Kuşburnu ve hibiskus mayhoş tadıyla ferahlık verir ve özellikle kış aylarında vücudun genel direncini destekleyen bitkisel seçenekler arasında yer alır. Sıcak veya ılık olarak içilebilir.',
         malzemeler: '• 1 tatlı kaşığı kuru kuşburnu\n• 1 çay kaşığı hibiskus\n• 1 bardak sıcak su',
         hazirlanis: '1. Kuşburnu ve hibiskusu fincana koy.\n2. Kaynar su ekleyip 10 dakika demle.\n3. Süzerek tüket.',
+        demleme_dk: 10,
+        sicaklik: '95°C',
+        kafeinsiz: true,
         gorsel_url: '',
         uyari: 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez. Tansiyon veya ilaç kullanımı varsa doktora danışılmalıdır.'
       }
     ];
 
-    function detayliEtkiMetniOlustur(tarif) {
-      if (tarif.etki_detay && tarif.etki_detay.trim()) {
-        return tarif.etki_detay;
+    const RUH_HALI_ETIKETLERI = [
+      { id: '', ad: 'Hepsi' },
+      { id: 'Boğaz', ad: 'Boğazım Kuru' },
+      { id: 'Sindirim', ad: 'Yemek Sonrası' },
+      { id: 'Uyku', ad: 'Uykudan Önce' },
+      { id: 'Kış', ad: 'Üşüdüm' }
+    ];
+
+    let tarifler = [];
+    let yukleniyor = true;
+    let yedekMod = false;
+    let seciliKategori = 'Tümü';
+    let seciliRuhHali = '';
+    let aramaMetni = '';
+    let seciliTarif = null;
+    let porsiyonCarpan = 1;
+
+    // Zamanlayıcı durumu
+    let zamanlayiciInterval = null;
+    let kalanSaniye = 0;
+    let zamanlayiciCalisiyor = false;
+
+    // localStorage yardımcıları
+    function okuJSON(anahtar, varsayilan) {
+      try {
+        const ham = localStorage.getItem(anahtar);
+        return ham ? JSON.parse(ham) : varsayilan;
+      } catch {
+        return varsayilan;
       }
+    }
+
+    function yazJSON(anahtar, deger) {
+      try {
+        localStorage.setItem(anahtar, JSON.stringify(deger));
+      } catch {}
+    }
+
+    let favoriler = okuJSON('bitki_favoriler', []);
+    let isaretliMalzemeler = okuJSON('bitki_isaretli_malzemeler', {});
+
+    // Güvenli HTML kaçış (XSS önleme)
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function guvenliUrl(url) {
+      if (!url) return '';
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function detayliEtkiMetniOlustur(tarif) {
+      if (tarif.etki_detay && tarif.etki_detay.trim()) return tarif.etki_detay;
       const alan = tarif.etki_alani || 'genel rahatlama';
       return `Bu karışım "${alan}" alanına odaklanır. İçeriğindeki bitkilerin aroması ve sıcak demleme şekli; "${tarif.baslik}" tarifini özellikle ${alan.toLowerCase()} aranan zamanlarda destekleyici bir bitki çayı seçeneği haline getirir. Her bitkinin etkisi kişiden kişiye değişebileceği için ölçülü tüketmek önemlidir.`;
     }
 
-    let tarifler = YEDEK_TARIFLER;
-    let seciliKategori = 'Tümü';
-    let aramaMetni = '';
-    let seciliTarif = null;
-
-    async function verileriYukle() {
-      const { data, error } = await supabaseClient
-        .from('tarifler')
-        .select('*')
-        .order('id', { ascending: true });
-
-      if (!error && Array.isArray(data) && data.length > 0) {
-        tarifler = data;
+    function demlemeDakikaBul(tarif) {
+      if (Number(tarif.demleme_dk) > 0) return Number(tarif.demleme_dk);
+      const metin = `${tarif.hazirlanis || ''} ${tarif.etki_detay || ''}`;
+      const eslesme = metin.match(/(\d+)\s*(?:-\s*(\d+))?\s*(?:dk|dakika)/i);
+      if (eslesme) {
+        return parseInt(eslesme[2] || eslesme[1], 10);
       }
-      ekraniCiz();
+      return 7;
     }
 
-    function ekraniCiz() {
-      const app = document.getElementById('app');
+    function yaprakSvg(boyut = 30) {
+      return `
+        <svg width="${boyut}" height="${boyut}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+        </svg>
+      `;
+    }
 
-      if (seciliTarif) {
-        const etkiAciklamasi = detayliEtkiMetniOlustur(seciliTarif);
+    function malzemeSatirlariniOlcekle(metin, carpan) {
+      const satirlar = (metin || '')
+        .split('\n')
+        .map(s => s.replace(/^\s*[•\-*]\s*/, '').trim())
+        .filter(Boolean);
 
-        app.innerHTML = `
-          <button class="geri-btn" id="geriBtn">← Menüye Dön</button>
-          ${seciliTarif.gorsel_url ? `<img class="detay-gorsel" src="${seciliTarif.gorsel_url}" alt="${seciliTarif.baslik}" />` : ''}
-          <span class="etiket">${seciliTarif.etki_alani || 'Bitki Tarifi'}</span>
-          <h1 class="baslik" style="margin-top:8px;">${seciliTarif.baslik}</h1>
+      if (carpan === 1) return satirlar;
 
-          <div class="etki-kutu">
-            <h3>Neye İyi Gelir? (Detaylı Etki Bilgisi)</h3>
-            <p>${etkiAciklamasi}</p>
-          </div>
+      return satirlar.map(satir => {
+        return satir.replace(/^(\d+(?:[.,]\d+)?)\s*(?:-\s*(\d+(?:[.,]\d+)?))?/, (m, a, b) => {
+          const say1 = parseFloat(a.replace(',', '.')) * carpan;
+          const formatli1 = Number.isInteger(say1) ? say1 : say1.toFixed(1).replace('.', ',');
+          if (b) {
+            const say2 = parseFloat(b.replace(',', '.')) * carpan;
+            const formatli2 = Number.isInteger(say2) ? say2 : say2.toFixed(1).replace('.', ',');
+            return `${formatli1}-${formatli2}`;
+          }
+          return `${formatli1}`;
+        });
+      });
+    }
 
-          <div class="kutu">
-            <h3>Malzemeler</h3>
-            <p>${seciliTarif.malzemeler || ''}</p>
-          </div>
-
-          <div class="kutu">
-            <h3>Hazırlanışı</h3>
-            <p>${seciliTarif.hazirlanis || ''}</p>
-          </div>
-
-          <div class="uyari">
-            <strong>Önemli Bilgi:</strong> ${seciliTarif.uyari || 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez.'}
-          </div>
-        `;
-        document.getElementById('geriBtn').onclick = () => {
-          seciliTarif = null;
-          ekraniCiz();
-        };
-        return;
+    function zamanlayiciyiDurdur() {
+      if (zamanlayiciInterval) {
+        clearInterval(zamanlayiciInterval);
+        zamanlayiciInterval = null;
       }
+      zamanlayiciCalisiyor = false;
+    }
 
-      const kategoriler = ['Tümü', ...new Set(tarifler.map(t => t.etki_alani).filter(Boolean))];
-      const filtreli = tarifler.filter(t => {
-        const katUygun = seciliKategori === 'Tümü' || t.etki_alani === seciliKategori;
-        const q = aramaMetni.trim().toLowerCase();
+    function sureFormatla(sn) {
+      const dk = Math.floor(sn / 60);
+      const kalan = sn % 60;
+      return `${String(dk).padStart(2, '0')}:${String(kalan).padStart(2, '0')}`;
+    }
+
+    function bipSesiCal() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 528;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => {
+          osc.stop();
+          ctx.close();
+        }, 450);
+      } catch {}
+    }
+
+    function favoriDegistir(id) {
+      const idStr = String(id);
+      if (favoriler.includes(idStr)) {
+        favoriler = favoriler.filter(x => x !== idStr);
+      } else {
+        favoriler.push(idStr);
+      }
+      yazJSON('bitki_favoriler', favoriler);
+    }
+
+    function filtrelenmisTarifler() {
+      const q = aramaMetni.trim().toLowerCase();
+      return tarifler.filter(t => {
+        const favUygun = seciliKategori !== 'Favoriler' || favoriler.includes(String(t.id));
+        const katUygun =
+          seciliKategori === 'Tümü' ||
+          seciliKategori === 'Favoriler' ||
+          t.etki_alani === seciliKategori;
+
+        const ruhUygun =
+          !seciliRuhHali ||
+          (t.etki_alani || '').toLowerCase().includes(seciliRuhHali.toLowerCase()) ||
+          (t.etki_detay || '').toLowerCase().includes(seciliRuhHali.toLowerCase());
+
         const etkiMetni = detayliEtkiMetniOlustur(t).toLowerCase();
         const araUygun =
           !q ||
@@ -317,44 +938,327 @@
           (t.etki_alani && t.etki_alani.toLowerCase().includes(q)) ||
           (t.malzemeler && t.malzemeler.toLowerCase().includes(q)) ||
           etkiMetni.includes(q);
-        return katUygun && araUygun;
+
+        return favUygun && katUygun && ruhUygun && araUygun;
+      });
+    }
+
+    function listeyiGuncelle() {
+      const listeKapsayici = document.getElementById('listeKapsayici');
+      if (!listeKapsayici) return;
+
+      if (yukleniyor) {
+        listeKapsayici.innerHTML = `
+          <div class="skeleton-kart"></div>
+          <div class="skeleton-kart"></div>
+          <div class="skeleton-kart"></div>
+        `;
+        return;
+      }
+
+      const filtreli = filtrelenmisTarifler();
+
+      if (!filtreli.length) {
+        listeKapsayici.innerHTML = `
+          <div class="bos-durum">
+            ${seciliKategori === 'Favoriler'
+              ? 'Henüz favori tarifin yok. Kartlardaki kalp simgesine dokunarak ekleyebilirsin.'
+              : 'Aramana veya seçili filtreye uygun tarif bulunamadı.'}
+          </div>
+        `;
+        return;
+      }
+
+      listeKapsayici.innerHTML = filtreli.map(t => {
+        const gorsel = guvenliUrl(t.gorsel_url);
+        const fav = favoriler.includes(String(t.id));
+        const dk = demlemeDakikaBul(t);
+        const sicaklik = t.sicaklik || '90°C';
+        const kafeinsizMi = t.kafeinsiz !== false;
+
+        return `
+          <article class="kart" data-id="${escapeHtml(t.id)}">
+            ${gorsel
+              ? `<img src="${escapeHtml(gorsel)}" alt="${escapeHtml(t.baslik)}" loading="lazy" />`
+              : `<div class="gorsel-yer-tutucu">${yaprakSvg(28)}<span>${escapeHtml((t.etki_alani || 'Bitki').split(' ')[0])}</span></div>`}
+            <div class="kart-icerik">
+              <div class="kart-ust-satir">
+                <span class="etiket">${escapeHtml(t.etki_alani || 'Genel')}</span>
+                <button class="fav-btn ${fav ? 'aktif' : ''}" data-fav-id="${escapeHtml(t.id)}" aria-label="Favorilere ekle veya çıkar" title="Favori">
+                  ${fav ? '♥' : '♡'}
+                </button>
+              </div>
+              <div class="kart-baslik">${escapeHtml(t.baslik)}</div>
+              <div class="kart-meta">
+                <span>${dk} dk · ${escapeHtml(sicaklik)}</span>
+                ${kafeinsizMi ? `<span class="kafein-rozet">Kafeinsiz</span>` : ''}
+              </div>
+              <div class="kart-ozet">${escapeHtml((t.malzemeler || '').replace(/\n/g, ' · '))}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      listeKapsayici.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-fav-id');
+          favoriDegistir(id);
+          if (seciliKategori === 'Favoriler') {
+            listeyiGuncelle();
+          } else {
+            const aktif = favoriler.includes(String(id));
+            btn.classList.toggle('aktif', aktif);
+            btn.textContent = aktif ? '♥' : '♡';
+          }
+          const favSayi = document.getElementById('favSayi');
+          if (favSayi) favSayi.textContent = favoriler.length ? `(${favoriler.length})` : '';
+        };
       });
 
-      app.innerHTML = `
-        <h1 class="baslik">Bitki Çayı & Karışım Menüsü</h1>
-        <p class="aciklama">Tarifleri incelemek için karta dokunabilir, kategori veya arama ile filtreleyebilirsin.</p>
+      listeKapsayici.querySelectorAll('.kart').forEach(kart => {
+        kart.onclick = () => {
+          const id = kart.getAttribute('data-id');
+          seciliTarif = tarifler.find(item => String(item.id) === String(id));
+          porsiyonCarpan = 1;
+          zamanlayiciyiDurdur();
+          kalanSaniye = demlemeDakikaBul(seciliTarif) * 60;
+          ekraniCiz();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      });
+    }
 
-        <input class="arama" id="aramaInput" type="text" placeholder="Çay, bitki veya etki ara..." value="${aramaMetni}" />
+    function ekraniCiz() {
+      const app = document.getElementById('app');
 
-        <div class="kategoriler">
-          ${kategoriler.map(k => `
-            <button class="chip ${k === seciliKategori ? 'aktif' : ''}" data-kat="${k}">${k}</button>
-          `).join('')}
-        </div>
+      if (seciliTarif) {
+        const etkiAciklamasi = detayliEtkiMetniOlustur(seciliTarif);
+        const gorsel = guvenliUrl(seciliTarif.gorsel_url);
+        const fav = favoriler.includes(String(seciliTarif.id));
+        const dk = demlemeDakikaBul(seciliTarif);
+        const sicaklik = seciliTarif.sicaklik || '90°C';
+        const tarifAnahtar = String(seciliTarif.id);
+        const mevcutIsaretliler = isaretliMalzemeler[tarifAnahtar] || [];
+        const malzemeSatirlari = malzemeSatirlariniOlcekle(seciliTarif.malzemeler, porsiyonCarpan);
 
-        <div class="liste">
-          ${filtreli.length ? filtreli.map(t => `
-            <div class="kart" data-id="${t.id}">
-              ${t.gorsel_url
-                ? `<img src="${t.gorsel_url}" alt="${t.baslik}" />`
-                : `<div class="gorsel-yok">Bitki</div>`}
-              <div class="kart-icerik">
-                <span class="etiket">${t.etki_alani || 'Genel'}</span>
-                <div class="kart-baslik">${t.baslik}</div>
-                <div class="kart-ozet">${(t.malzemeler || '').replace(/\n/g, ' · ')}</div>
+        app.innerHTML = `
+          <div class="detay-ust-bar">
+            <button class="geri-btn" id="geriBtn">← Menüye Dön</button>
+            <button class="detay-fav-btn ${fav ? 'aktif' : ''}" id="detayFavBtn">
+              ${fav ? '♥ Favorilerde' : '♡ Favorile'}
+            </button>
+          </div>
+
+          <div class="icerik">
+            <div class="detay-hero">
+              ${gorsel ? `<img class="detay-gorsel" src="${escapeHtml(gorsel)}" alt="${escapeHtml(seciliTarif.baslik)}" />` : ''}
+              <div class="detay-hero-yazi">
+                <span class="etiket">${escapeHtml(seciliTarif.etki_alani || 'Bitki Tarifi')}</span>
+                <h1 class="detay-baslik">${escapeHtml(seciliTarif.baslik)}</h1>
+                <div class="detay-meta-satir">
+                  <span class="meta-hap">Demleme: ${dk} dk</span>
+                  <span class="meta-hap">Sıcaklık: ${escapeHtml(sicaklik)}</span>
+                  ${seciliTarif.kafeinsiz !== false ? `<span class="meta-hap">Kafeinsiz</span>` : ''}
+                </div>
               </div>
             </div>
-          `).join('') : `<div class="kutu"><p>Uygun tarif bulunamadı.</p></div>`}
-        </div>
+
+            <div class="etki-kutu">
+              <h3>Neye İyi Gelir?</h3>
+              <p>${escapeHtml(etkiAciklamasi)}</p>
+            </div>
+
+            <div class="zamanlayici-kutu">
+              <div class="bolum-mini-baslik" style="margin-bottom:2px;">Demleme Zamanlayıcısı</div>
+              <div class="zamanlayici-sure" id="zamanlayiciEkran">${sureFormatla(kalanSaniye)}</div>
+              <div class="zamanlayici-kontroller">
+                <button class="zmn-btn zmn-btn-ana" id="zmnBaslatBtn">
+                  ${zamanlayiciCalisiyor ? 'Duraklat' : 'Başlat'}
+                </button>
+                <button class="zmn-btn zmn-btn-ikincil" id="zmnSifirlaBtn">Sıfırla</button>
+              </div>
+              <div class="zmn-durum" id="zmnDurum"></div>
+            </div>
+
+            <div class="kutu">
+              <div class="porsiyon-satir">
+                <h3 style="margin:0;">Malzemeler</h3>
+                <div class="porsiyon-butonlar">
+                  ${[1, 2, 3].map(c => `
+                    <button class="porsiyon-btn ${porsiyonCarpan === c ? 'aktif' : ''}" data-carpan="${c}">${c} Bardak</button>
+                  `).join('')}
+                </div>
+              </div>
+              <ul class="malzeme-liste">
+                ${malzemeSatirlari.map((satir, idx) => {
+                  const secili = mevcutIsaretliler.includes(idx);
+                  return `
+                    <li class="malzeme-item ${secili ? 'isaretli' : ''}">
+                      <input type="checkbox" data-idx="${idx}" ${secili ? 'checked' : ''} />
+                      <span>${escapeHtml(satir)}</span>
+                    </li>
+                  `;
+                }).join('')}
+              </ul>
+            </div>
+
+            <div class="kutu">
+              <h3>Hazırlanışı</h3>
+              <p>${escapeHtml(seciliTarif.hazirlanis || '')}</p>
+            </div>
+
+            <div class="uyari">
+              <strong>Önemli Bilgi:</strong> ${escapeHtml(seciliTarif.uyari || 'Genel bilgilendirme amaçlıdır; doktor tavsiyesi yerine geçmez.')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('geriBtn').onclick = () => {
+          zamanlayiciyiDurdur();
+          seciliTarif = null;
+          ekraniCiz();
+        };
+
+        document.getElementById('detayFavBtn').onclick = () => {
+          favoriDegistir(seciliTarif.id);
+          ekraniCiz();
+        };
+
+        document.querySelectorAll('.porsiyon-btn').forEach(btn => {
+          btn.onclick = () => {
+            porsiyonCarpan = parseInt(btn.getAttribute('data-carpan'), 10);
+            ekraniCiz();
+          };
+        });
+
+        document.querySelectorAll('.malzeme-item input[type="checkbox"]').forEach(cb => {
+          cb.onchange = () => {
+            const idx = parseInt(cb.getAttribute('data-idx'), 10);
+            let dizi = isaretliMalzemeler[tarifAnahtar] || [];
+            if (cb.checked) {
+              if (!dizi.includes(idx)) dizi.push(idx);
+            } else {
+              dizi = dizi.filter(x => x !== idx);
+            }
+            isaretliMalzemeler[tarifAnahtar] = dizi;
+            yazJSON('bitki_isaretli_malzemeler', isaretliMalzemeler);
+            cb.closest('.malzeme-item').classList.toggle('isaretli', cb.checked);
+          };
+        });
+
+        const zmnBaslatBtn = document.getElementById('zmnBaslatBtn');
+        const zmnSifirlaBtn = document.getElementById('zmnSifirlaBtn');
+        const zamanlayiciEkran = document.getElementById('zamanlayiciEkran');
+        const zmnDurum = document.getElementById('zmnDurum');
+
+        zmnBaslatBtn.onclick = () => {
+          if (zamanlayiciCalisiyor) {
+            zamanlayiciyiDurdur();
+            zmnBaslatBtn.textContent = 'Devam Et';
+            zmnDurum.textContent = 'Duraklatıldı.';
+            return;
+          }
+          if (kalanSaniye <= 0) kalanSaniye = dk * 60;
+          zamanlayiciCalisiyor = true;
+          zmnBaslatBtn.textContent = 'Duraklat';
+          zmnDurum.textContent = 'Demleniyor...';
+          zamanlayiciInterval = setInterval(() => {
+            kalanSaniye--;
+            zamanlayiciEkran.textContent = sureFormatla(Math.max(0, kalanSaniye));
+            if (kalanSaniye <= 0) {
+              zamanlayiciyiDurdur();
+              zmnBaslatBtn.textContent = 'Başlat';
+              zmnDurum.textContent = 'Çayın hazır! Afiyet olsun.';
+              bipSesiCal();
+            }
+          }, 1000);
+        };
+
+        zmnSifirlaBtn.onclick = () => {
+          zamanlayiciyiDurdur();
+          kalanSaniye = dk * 60;
+          zamanlayiciEkran.textContent = sureFormatla(kalanSaniye);
+          zmnBaslatBtn.textContent = 'Başlat';
+          zmnDurum.textContent = '';
+        };
+
+        return;
+      }
+
+      // Ana Liste Ekranı
+      const kategoriler = ['Tümü', 'Favoriler', ...new Set(tarifler.map(t => t.etki_alani).filter(Boolean))];
+      const gununIndeksi = tarifler.length ? (new Date().getDate() % tarifler.length) : 0;
+      const gununTarifi = tarifler[gununIndeksi];
+
+      app.innerHTML = `
+        <header class="ust-bar">
+          <div class="baslik-satir">
+            <div>
+              <h1 class="baslik">Bitki Çayı &amp; Karışım Menüsü</h1>
+              <p class="aciklama">Tarifleri incelemek için karta dokunabilir, ruh haline veya etkiye göre filtreleyebilirsin.</p>
+              ${yedekMod ? `<span class="durum-rozeti">Çevrimdışı yedek menü gösteriliyor</span>` : ''}
+            </div>
+          </div>
+
+          <div class="arama-sarici">
+            <svg class="arama-ikon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input class="arama" id="aramaInput" type="text" placeholder="Çay, bitki veya etki ara..." value="${escapeHtml(aramaMetni)}" />
+            <button class="arama-temizle ${aramaMetni ? 'goster' : ''}" id="aramaTemizle" aria-label="Aramayı temizle">×</button>
+          </div>
+
+          <div class="kategoriler">
+            ${kategoriler.map(k => `
+              <button class="chip ${k === seciliKategori ? 'aktif' : ''}" data-kat="${escapeHtml(k)}">
+                ${escapeHtml(k)}${k === 'Favoriler' ? ` <span id="favSayi">${favoriler.length ? `(${favoriler.length})` : ''}</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </header>
+
+        <main class="icerik">
+          ${!yukleniyor && gununTarifi && !aramaMetni && seciliKategori === 'Tümü' && !seciliRuhHali ? `
+            <section class="gunun-karti" id="gununKarti">
+              <div>
+                <div class="gunun-etiket">Günün Karışımı</div>
+                <div class="gunun-baslik">${escapeHtml(gununTarifi.baslik)}</div>
+                <div class="gunun-meta">${escapeHtml(gununTarifi.etki_alani || 'Bitki Çayı')} · ${demlemeDakikaBul(gununTarifi)} dk</div>
+              </div>
+              <div class="gunun-ok">→</div>
+            </section>
+          ` : ''}
+
+          <section class="ruh-hali-kutusu">
+            <div class="bolum-mini-baslik">Şu An Nasıl Hissediyorsun?</div>
+            <div class="ruh-hali-liste">
+              ${RUH_HALI_ETIKETLERI.map(r => `
+                <button class="ruh-btn ${seciliRuhHali === r.id ? 'aktif' : ''}" data-ruh="${escapeHtml(r.id)}">${escapeHtml(r.ad)}</button>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="liste" id="listeKapsayici"></section>
+        </main>
       `;
 
       const aramaEl = document.getElementById('aramaInput');
+      const temizleEl = document.getElementById('aramaTemizle');
+
       aramaEl.oninput = (e) => {
         aramaMetni = e.target.value;
-        ekraniCiz();
-        const yeniArama = document.getElementById('aramaInput');
-        yeniArama.focus();
-        yeniArama.setSelectionRange(yeniArama.value.length, yeniArama.value.length);
+        temizleEl.classList.toggle('goster', Boolean(aramaMetni));
+        listeyiGuncelle();
+      };
+
+      temizleEl.onclick = () => {
+        aramaMetni = '';
+        aramaEl.value = '';
+        temizleEl.classList.remove('goster');
+        listeyiGuncelle();
+        aramaEl.focus();
       };
 
       document.querySelectorAll('.chip').forEach(btn => {
@@ -364,13 +1268,51 @@
         };
       });
 
-      document.querySelectorAll('.kart').forEach(kart => {
-        kart.onclick = () => {
-          const id = kart.getAttribute('data-id');
-          seciliTarif = tarifler.find(item => String(item.id) === String(id));
-          ekraniCiz();
+      document.querySelectorAll('.ruh-btn').forEach(btn => {
+        btn.onclick = () => {
+          seciliRuhHali = btn.getAttribute('data-ruh');
+          document.querySelectorAll('.ruh-btn').forEach(b => b.classList.remove('aktif'));
+          btn.classList.add('aktif');
+          listeyiGuncelle();
         };
       });
+
+      const gununKarti = document.getElementById('gununKarti');
+      if (gununKarti && gununTarifi) {
+        gununKarti.onclick = () => {
+          seciliTarif = gununTarifi;
+          porsiyonCarpan = 1;
+          zamanlayiciyiDurdur();
+          kalanSaniye = demlemeDakikaBul(seciliTarif) * 60;
+          ekraniCiz();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      }
+
+      listeyiGuncelle();
+    }
+
+    async function verileriYukle() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('tarifler')
+          .select('*')
+          .order('id', { ascending: true });
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          tarifler = data;
+          yedekMod = false;
+        } else {
+          tarifler = YEDEK_TARIFLER;
+          yedekMod = true;
+        }
+      } catch {
+        tarifler = YEDEK_TARIFLER;
+        yedekMod = true;
+      } finally {
+        yukleniyor = false;
+        ekraniCiz();
+      }
     }
 
     ekraniCiz();
