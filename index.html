@@ -1,9 +1,13 @@
-q<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bitki Çayı &amp; Karışım Menüsü</title>
+  <meta name="theme-color" content="#214e3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bitki Çayı" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Bitki Çayı & Karışım Menüsü","short_name":"Bitki Çayı","start_url":".","display":"standalone","background_color":"#f7f9f6","theme_color":"#214e3a"}' />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -906,6 +910,206 @@ q<!DOCTYPE html>
     .toast.goster {
       opacity: 1;
     }
+
+    mark.arama-vurgu {
+      background: #ffe08a;
+      color: #182c22;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    [data-tema="koyu"] mark.arama-vurgu {
+      background: #6b5619;
+      color: #fff6d6;
+    }
+
+    .ust-aksiyonlar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .ikon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .progress-dis {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 12px;
+      border: 1px solid var(--border);
+    }
+    .progress-ic {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #2f6b50, var(--primary));
+      border-radius: 999px;
+      transition: width 0.35s linear;
+    }
+
+    .not-textarea {
+      width: 100%;
+      min-height: 76px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13.5px;
+      resize: vertical;
+      outline: none;
+    }
+    .not-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .buton-grup-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .wa-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      background: #25d366;
+      color: #0e2e1a;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .kisisel-rozet {
+      background: #e6effd;
+      color: #1f4f99;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    [data-tema="koyu"] .kisisel-rozet {
+      background: #1d2f4d;
+      color: #9ec1f7;
+    }
+
+    /* Modal */
+    .modal-arka {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-kutu {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+    }
+    .modal-baslik-satir {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-baslik-satir h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 20px;
+      color: var(--primary);
+    }
+    .form-alan {
+      margin-bottom: 10px;
+    }
+    .form-alan label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .form-textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+    .form-ikili {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .alisveris-liste {
+      list-style: none;
+      margin: 10px 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 45vh;
+      overflow-y: auto;
+    }
+    .alisveris-liste li {
+      font-size: 13.5px;
+      padding: 6px 10px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .sil-btn {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
   </style>
 </head>
 <body>
@@ -1015,6 +1219,68 @@ q<!DOCTYPE html>
     let favoriler = okuJSON('bitki_favoriler', []);
     let sonBakilanlar = okuJSON('bitki_son_bakilanlar', []);
     let isaretliMalzemeler = okuJSON('bitki_isaretli_malzemeler', {});
+    let kisiselNotlar = okuJSON('bitki_kisisel_notlar', {});
+    let kisiselTarifler = okuJSON('bitki_kisisel_tarifler', []);
+    let aktifModal = null; // null | 'ekle' | 'alisveris'
+    let toplamSureSaniye = 0;
+    let wakeLock = null;
+    const ORIJINAL_BASLIK = document.title;
+
+    async function wakeLockAc() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch {}
+    }
+
+    function wakeLockKapat() {
+      try {
+        if (wakeLock) {
+          wakeLock.release();
+          wakeLock = null;
+        }
+      } catch {}
+    }
+
+    function bildirimGonder(baslik, mesaj) {
+      try {
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      } catch {}
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(baslik, { body: mesaj });
+        }
+      } catch {}
+    }
+
+    function vurguYap(metin, aranan) {
+      const guvenli = escapeHtml(metin);
+      const q = (aranan || '').trim();
+      if (!q) return guvenli;
+      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedQ})`, 'gi');
+      return guvenli.replace(regex, '<mark class="arama-vurgu">$1</mark>');
+    }
+
+    function whatsappPaylas(metin) {
+      const url = 'https://wa.me/?text=' + encodeURIComponent(metin);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (aktifModal) {
+          aktifModal = null;
+          modalCiz();
+        } else if (seciliTarif) {
+          zamanlayiciyiDurdur();
+          seciliTarif = null;
+          ekraniCiz();
+        }
+      }
+    });
 
     // Tema yönetimi
     function baslangicTema() {
@@ -1132,6 +1398,8 @@ q<!DOCTYPE html>
         zamanlayiciInterval = null;
       }
       zamanlayiciCalisiyor = false;
+      document.title = ORIJINAL_BASLIK;
+      wakeLockKapat();
     }
 
     function sureFormatla(sn) {
@@ -1180,6 +1448,7 @@ q<!DOCTYPE html>
       porsiyonCarpan = 1;
       zamanlayiciyiDurdur();
       kalanSaniye = demlemeDakikaBul(seciliTarif) * 60;
+      toplamSureSaniye = kalanSaniye;
       ekraniCiz();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1277,7 +1546,7 @@ q<!DOCTYPE html>
                   ${fav ? '♥' : '♡'}
                 </button>
               </div>
-              <div class="kart-baslik">${escapeHtml(t.baslik)}</div>
+              <div class="kart-baslik">${vurguYap(t.baslik, aramaMetni)} ${t.kisisel ? '<span class="kisisel-rozet">Benim</span>' : ''}</div>
               <div class="kart-meta">
                 <span>${dk} dk · ${escapeHtml(sicaklik)}</span>
                 <span class="${kafeinli ? 'kafeinli-rozet' : 'kafein-rozet'}">${kafeinli ? 'Kafeinli' : 'Kafeinsiz'}</span>
@@ -1333,6 +1602,7 @@ q<!DOCTYPE html>
           <div class="detay-ust-bar">
             <button class="geri-btn" id="geriBtn">← Menüye Dön</button>
             <div class="detay-ust-aksiyonlar">
+              ${seciliTarif.kisisel ? `<button class="sil-btn" id="kisiselSilBtn" title="Tarifi Sil">Sil</button>` : ''}
               <button class="tema-btn" id="temaBtn" style="width:34px;height:34px;font-size:15px;" title="Tema Değiştir">${aktifTema === 'koyu' ? '☀' : '☾'}</button>
               <button class="detay-fav-btn ${fav ? 'aktif' : ''}" id="detayFavBtn">
                 ${fav ? '♥ Favorilerde' : '♡ Favorile'}
@@ -1372,6 +1642,9 @@ q<!DOCTYPE html>
                 <div class="zamanlayici-sure" id="zamanlayiciEkran">${sureFormatla(kalanSaniye)}</div>
                 <button class="ayar-btn" id="zmnArtiBtn" title="1 dakika ekle">+1</button>
               </div>
+              <div class="progress-dis">
+                <div class="progress-ic" id="zmnProgress" style="width:${toplamSureSaniye > 0 ? Math.min(100, Math.round((kalanSaniye / toplamSureSaniye) * 100)) : 100}%"></div>
+              </div>
               <div class="zamanlayici-kontroller">
                 <button class="zmn-btn zmn-btn-ana" id="zmnBaslatBtn">
                   ${zamanlayiciCalisiyor ? 'Duraklat' : 'Başlat'}
@@ -1401,7 +1674,16 @@ q<!DOCTYPE html>
                   `;
                 }).join('')}
               </ul>
-              <button class="kopyala-btn" id="kopyalaBtn">Malzemeleri Kopyala</button>
+              <div class="buton-grup-2">
+                <button class="kopyala-btn" id="kopyalaBtn" style="margin-top:0;">Kopyala</button>
+                <button class="wa-btn" id="waPaylasBtn">WhatsApp'ta Paylaş</button>
+              </div>
+            </div>
+
+            <div class="kutu">
+              <h3>Kişisel Notlarım</h3>
+              <textarea class="not-textarea" id="kisiselNotInput" placeholder="Bu karışımla ilgili kendi notunu yaz (ör. zencefili biraz az koyunca daha iyi oldu)...">${escapeHtml(kisiselNotlar[tarifAnahtar] || '')}</textarea>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Notların cihazında otomatik olarak kaydedilir.</div>
             </div>
 
             <div class="kutu">
@@ -1441,15 +1723,42 @@ q<!DOCTYPE html>
           };
         });
 
+        const tarifPaylasMetni = () =>
+          `${seciliTarif.baslik} (${porsiyonCarpan} Bardak)\n\nMalzemeler:\n${malzemeSatirlari.map(s => '• ' + s).join('\n')}`;
+
         document.getElementById('kopyalaBtn').onclick = async () => {
-          const metin = `${seciliTarif.baslik} (${porsiyonCarpan} Bardak)\n\nMalzemeler:\n${malzemeSatirlari.map(s => '• ' + s).join('\n')}`;
           try {
-            await navigator.clipboard.writeText(metin);
+            await navigator.clipboard.writeText(tarifPaylasMetni());
             toastGoster('Malzemeler panoya kopyalandı!');
           } catch {
             toastGoster('Kopyalama desteklenmiyor.');
           }
         };
+
+        document.getElementById('waPaylasBtn').onclick = () => {
+          whatsappPaylas(tarifPaylasMetni());
+        };
+
+        const notEl = document.getElementById('kisiselNotInput');
+        if (notEl) {
+          notEl.oninput = () => {
+            kisiselNotlar[tarifAnahtar] = notEl.value;
+            yazJSON('bitki_kisisel_notlar', kisiselNotlar);
+          };
+        }
+
+        const silBtn = document.getElementById('kisiselSilBtn');
+        if (silBtn) {
+          silBtn.onclick = () => {
+            kisiselTarifler = kisiselTarifler.filter(t => String(t.id) !== String(seciliTarif.id));
+            tarifler = tarifler.filter(t => String(t.id) !== String(seciliTarif.id));
+            yazJSON('bitki_kisisel_tarifler', kisiselTarifler);
+            toastGoster('Kişisel tarif silindi.');
+            zamanlayiciyiDurdur();
+            seciliTarif = null;
+            ekraniCiz();
+          };
+        }
 
         document.querySelectorAll('.malzeme-item input[type="checkbox"]').forEach(cb => {
           cb.onchange = () => {
@@ -1471,16 +1780,28 @@ q<!DOCTYPE html>
         const zmnEksiBtn = document.getElementById('zmnEksiBtn');
         const zmnArtiBtn = document.getElementById('zmnArtiBtn');
         const zamanlayiciEkran = document.getElementById('zamanlayiciEkran');
+        const zmnProgress = document.getElementById('zmnProgress');
         const zmnDurum = document.getElementById('zmnDurum');
+
+        const progressGuncelle = () => {
+          if (zmnProgress && toplamSureSaniye > 0) {
+            const yuzde = Math.max(0, Math.min(100, (kalanSaniye / toplamSureSaniye) * 100));
+            zmnProgress.style.width = yuzde + '%';
+          }
+        };
 
         zmnEksiBtn.onclick = () => {
           kalanSaniye = Math.max(60, kalanSaniye - 60);
+          toplamSureSaniye = Math.max(toplamSureSaniye, kalanSaniye);
           zamanlayiciEkran.textContent = sureFormatla(kalanSaniye);
+          progressGuncelle();
         };
 
         zmnArtiBtn.onclick = () => {
           kalanSaniye = Math.min(3600, kalanSaniye + 60);
+          toplamSureSaniye = Math.max(toplamSureSaniye, kalanSaniye);
           zamanlayiciEkran.textContent = sureFormatla(kalanSaniye);
+          progressGuncelle();
         };
 
         zmnBaslatBtn.onclick = () => {
@@ -1490,18 +1811,30 @@ q<!DOCTYPE html>
             zmnDurum.textContent = 'Duraklatıldı.';
             return;
           }
-          if (kalanSaniye <= 0) kalanSaniye = dk * 60;
+          if ('Notification' in window && Notification.permission === 'default') {
+            try { Notification.requestPermission(); } catch {}
+          }
+          if (kalanSaniye <= 0) {
+            kalanSaniye = dk * 60;
+            toplamSureSaniye = kalanSaniye;
+          }
           zamanlayiciCalisiyor = true;
+          wakeLockAc();
           zmnBaslatBtn.textContent = 'Duraklat';
-          zmnDurum.textContent = 'Demleniyor...';
+          zmnDurum.textContent = 'Demleniyor... (Ekran açık tutuluyor)';
+          document.title = `${sureFormatla(kalanSaniye)} - ${seciliTarif.baslik}`;
           zamanlayiciInterval = setInterval(() => {
             kalanSaniye--;
-            zamanlayiciEkran.textContent = sureFormatla(Math.max(0, kalanSaniye));
+            const gosterim = sureFormatla(Math.max(0, kalanSaniye));
+            zamanlayiciEkran.textContent = gosterim;
+            document.title = `${gosterim} - ${seciliTarif.baslik}`;
+            progressGuncelle();
             if (kalanSaniye <= 0) {
               zamanlayiciyiDurdur();
               zmnBaslatBtn.textContent = 'Başlat';
               zmnDurum.textContent = 'Çayın hazır! Afiyet olsun.';
               bipSesiCal();
+              bildirimGonder('Çayın Hazır!', `${seciliTarif.baslik} demlendi. Afiyet olsun.`);
             }
           }, 1000);
         };
@@ -1509,7 +1842,9 @@ q<!DOCTYPE html>
         zmnSifirlaBtn.onclick = () => {
           zamanlayiciyiDurdur();
           kalanSaniye = dk * 60;
+          toplamSureSaniye = kalanSaniye;
           zamanlayiciEkran.textContent = sureFormatla(kalanSaniye);
+          progressGuncelle();
           zmnBaslatBtn.textContent = 'Başlat';
           zmnDurum.textContent = '';
         };
@@ -1533,7 +1868,11 @@ q<!DOCTYPE html>
               <p class="aciklama">Ruh haline, etkiye veya kafein durumuna göre filtreleyebilirsin.</p>
               ${yedekMod ? `<span class="durum-rozeti">Çevrimdışı yedek menü gösteriliyor</span>` : ''}
             </div>
-            <button class="tema-btn" id="temaBtn" title="Açık / Koyu Tema">${aktifTema === 'koyu' ? '☀' : '☾'}</button>
+            <div class="ust-aksiyonlar">
+              <button class="ikon-btn" id="alisverisBtn" title="Favori Alışveriş Listesi">🛒</button>
+              <button class="ikon-btn" id="ekleBtn" title="Kendi Tarifini Ekle">+ Ekle</button>
+              <button class="tema-btn" id="temaBtn" title="Açık / Koyu Tema">${aktifTema === 'koyu' ? '☀' : '☾'}</button>
+            </div>
           </div>
 
           <div class="arama-ve-sira">
@@ -1660,7 +1999,159 @@ q<!DOCTYPE html>
         gununKarti.onclick = () => tarifAc(gununTarifi);
       }
 
+      document.getElementById('ekleBtn').onclick = () => {
+        aktifModal = 'ekle';
+        modalCiz();
+      };
+
+      document.getElementById('alisverisBtn').onclick = () => {
+        aktifModal = 'alisveris';
+        modalCiz();
+      };
+
       listeyiGuncelle();
+      modalCiz();
+    }
+
+    function modalCiz() {
+      let eski = document.getElementById('modalKatmani');
+      if (eski) eski.remove();
+      if (!aktifModal) return;
+
+      const katman = document.createElement('div');
+      katman.id = 'modalKatmani';
+      katman.className = 'modal-arka';
+      katman.onclick = (e) => {
+        if (e.target === katman) {
+          aktifModal = null;
+          modalCiz();
+        }
+      };
+
+      if (aktifModal === 'ekle') {
+        katman.innerHTML = `
+          <div class="modal-kutu">
+            <div class="modal-baslik-satir">
+              <h2>Kendi Tarifini Ekle</h2>
+              <button class="geri-btn" id="modalKapat">×</button>
+            </div>
+            <div class="form-alan">
+              <label>Çay / Karışım Adı *</label>
+              <input class="form-input" id="fBaslik" placeholder="Örn: Adaçayı ve Tarçın" />
+            </div>
+            <div class="form-ikili">
+              <div class="form-alan">
+                <label>Etki Alanı</label>
+                <input class="form-input" id="fEtki" placeholder="Örn: Boğaz Rahatlatma" value="Kişisel Karışım" />
+              </div>
+              <div class="form-alan">
+                <label>Demleme (dk)</label>
+                <input class="form-input" id="fDk" type="number" min="1" max="60" value="7" />
+              </div>
+            </div>
+            <div class="form-ikili">
+              <div class="form-alan">
+                <label>Sıcaklık</label>
+                <input class="form-input" id="fSicaklik" value="90°C" />
+              </div>
+              <div class="form-alan">
+                <label>Kafein Durumu</label>
+                <select class="form-select" id="fKafein">
+                  <option value="true">Kafeinsiz</option>
+                  <option value="false">Kafeinli</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-alan">
+              <label>Malzemeler (her satıra bir tane) *</label>
+              <textarea class="form-textarea" id="fMalzeme" placeholder="1 tatlı kaşığı adaçayı&#10;1 çubuk tarçın&#10;1 bardak sıcak su"></textarea>
+            </div>
+            <div class="form-alan">
+              <label>Hazırlanışı</label>
+              <textarea class="form-textarea" id="fHazirlanis" placeholder="1. Bitkileri fincana al..."></textarea>
+            </div>
+            <div class="form-alan">
+              <label>Etki Açıklaması</label>
+              <textarea class="form-textarea" id="fEtkiDetay" placeholder="İsteğe bağlı kısa açıklama..."></textarea>
+            </div>
+            <button class="zmn-btn zmn-btn-ana" id="fKaydetBtn" style="width:100%;">Tarifi Kaydet</button>
+          </div>
+        `;
+        document.body.appendChild(katman);
+        document.getElementById('modalKapat').onclick = () => { aktifModal = null; modalCiz(); };
+        document.getElementById('fKaydetBtn').onclick = () => {
+          const baslik = document.getElementById('fBaslik').value.trim();
+          const malzemeler = document.getElementById('fMalzeme').value.trim();
+          if (!baslik || !malzemeler) {
+            toastGoster('Başlık ve malzemeler zorunludur.');
+            return;
+          }
+          const yeniTarif = {
+            id: 'k_' + Date.now(),
+            baslik,
+            etki_alani: document.getElementById('fEtki').value.trim() || 'Kişisel Karışım',
+            demleme_dk: parseInt(document.getElementById('fDk').value, 10) || 7,
+            sicaklik: document.getElementById('fSicaklik').value.trim() || '90°C',
+            kafeinsiz: document.getElementById('fKafein').value === 'true',
+            malzemeler: malzemeler.split('\n').map(s => s.trim()).filter(Boolean).map(s => s.startsWith('•') ? s : '• ' + s).join('\n'),
+            hazirlanis: document.getElementById('fHazirlanis').value.trim() || '1. Sıcak su ekleyip demleyin.',
+            etki_detay: document.getElementById('fEtkiDetay').value.trim(),
+            uyari: 'Kişisel tarif notudur. Genel bilgilendirme amaçlıdır.',
+            gorsel_url: '',
+            kisisel: true
+          };
+          kisiselTarifler.unshift(yeniTarif);
+          yazJSON('bitki_kisisel_tarifler', kisiselTarifler);
+          tarifler.unshift(yeniTarif);
+          aktifModal = null;
+          toastGoster('Yeni tarif eklendi!');
+          ekraniCiz();
+        };
+      } else if (aktifModal === 'alisveris') {
+        const favTarifler = tarifler.filter(t => favoriler.includes(String(t.id)));
+        const benzersizMalzemeler = [...new Set(
+          favTarifler.flatMap(t => malzemeSatirlariniOlcekle(t.malzemeler, 1))
+        )];
+        const metin = benzersizMalzemeler.length
+          ? `Bitki Çayı Alışveriş Listem:\n\n${benzersizMalzemeler.map(m => '• ' + m).join('\n')}`
+          : '';
+
+        katman.innerHTML = `
+          <div class="modal-kutu">
+            <div class="modal-baslik-satir">
+              <h2>Favori Alışveriş Listesi</h2>
+              <button class="geri-btn" id="modalKapat">×</button>
+            </div>
+            ${benzersizMalzemeler.length ? `
+              <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">
+                ${favTarifler.length} favori tariften toplam ${benzersizMalzemeler.length} malzeme birleştirildi.
+              </p>
+              <ul class="alisveris-liste">
+                ${benzersizMalzemeler.map(m => `<li>• ${escapeHtml(m)}</li>`).join('')}
+              </ul>
+              <div class="buton-grup-2">
+                <button class="kopyala-btn" id="alKopyalaBtn" style="margin-top:0;">Listeyi Kopyala</button>
+                <button class="wa-btn" id="alWaBtn">WhatsApp'a Gönder</button>
+              </div>
+            ` : `
+              <div class="bos-durum">Henüz favori tarifin yok. Alışveriş listesi oluşturmak için önce tarifleri favorile.</div>
+            `}
+          </div>
+        `;
+        document.body.appendChild(katman);
+        document.getElementById('modalKapat').onclick = () => { aktifModal = null; modalCiz(); };
+        if (benzersizMalzemeler.length) {
+          document.getElementById('alKopyalaBtn').onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(metin);
+              toastGoster('Alışveriş listesi kopyalandı!');
+            } catch {
+              toastGoster('Kopyalama desteklenmiyor.');
+            }
+          };
+          document.getElementById('alWaBtn').onclick = () => whatsappPaylas(metin);
+        }
+      }
     }
 
     async function verileriYukle() {
@@ -1671,14 +2162,17 @@ q<!DOCTYPE html>
           .order('id', { ascending: true });
 
         if (!error && Array.isArray(data) && data.length > 0) {
-          tarifler = data;
+          yazJSON('bitki_supabase_cache', data);
+          tarifler = [...kisiselTarifler, ...data];
           yedekMod = false;
         } else {
-          tarifler = YEDEK_TARIFLER;
+          const cache = okuJSON('bitki_supabase_cache', []);
+          tarifler = cache.length ? [...kisiselTarifler, ...cache] : [...kisiselTarifler, ...YEDEK_TARIFLER];
           yedekMod = true;
         }
       } catch {
-        tarifler = YEDEK_TARIFLER;
+        const cache = okuJSON('bitki_supabase_cache', []);
+        tarifler = cache.length ? [...kisiselTarifler, ...cache] : [...kisiselTarifler, ...YEDEK_TARIFLER];
         yedekMod = true;
       } finally {
         yukleniyor = false;
