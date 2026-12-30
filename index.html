@@ -1098,6 +1098,99 @@
       border: 1px solid var(--border);
       border-radius: 8px;
     }
+
+    .ozet-serit {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .ozet-hap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .ozet-hap strong {
+      color: var(--primary);
+      font-size: 13px;
+    }
+    .sans-btn {
+      margin-left: auto;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .liste.kompakt {
+      gap: 8px;
+    }
+    .liste.kompakt .kart img,
+    .liste.kompakt .gorsel-yer-tutucu {
+      width: 68px;
+      height: 82px;
+    }
+    .liste.kompakt .kart-icerik {
+      padding: 8px 10px;
+      gap: 3px;
+    }
+    .liste.kompakt .kart-baslik {
+      font-size: 14.5px;
+    }
+    .liste.kompakt .kart-ozet {
+      display: none;
+    }
+    .duzenle-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .yedek-kutu {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .gecmis-liste {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .gecmis-liste li {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .sil-btn {
       background: var(--danger-bg);
       border: 1px solid var(--danger-border);
@@ -1221,7 +1314,10 @@
     let isaretliMalzemeler = okuJSON('bitki_isaretli_malzemeler', {});
     let kisiselNotlar = okuJSON('bitki_kisisel_notlar', {});
     let kisiselTarifler = okuJSON('bitki_kisisel_tarifler', []);
-    let aktifModal = null; // null | 'ekle' | 'alisveris'
+    let aktifModal = null; // null | 'ekle' | 'duzenle' | 'alisveris' | 'istatistik'
+    let duzenlenecekTarifId = null;
+    let kompaktGorunum = okuJSON('bitki_kompakt', false);
+    let demlemeGecmisi = okuJSON('bitki_demleme_gecmisi', []); // [{id, baslik, tarih, dk}]
     let toplamSureSaniye = 0;
     let wakeLock = null;
     const ORIJINAL_BASLIK = document.title;
@@ -1279,6 +1375,17 @@
           seciliTarif = null;
           ekraniCiz();
         }
+      }
+    });
+
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        document.title = zamanlayiciCalisiyor && seciliTarif
+          ? `${sureFormatla(Math.max(0, kalanSaniye))} - ${seciliTarif.baslik}`
+          : ORIJINAL_BASLIK;
+      } else if (zamanlayiciCalisiyor) {
+        wakeLockAc();
       }
     });
 
@@ -1602,7 +1709,7 @@
           <div class="detay-ust-bar">
             <button class="geri-btn" id="geriBtn">← Menüye Dön</button>
             <div class="detay-ust-aksiyonlar">
-              ${seciliTarif.kisisel ? `<button class="sil-btn" id="kisiselSilBtn" title="Tarifi Sil">Sil</button>` : ''}
+              ${seciliTarif.kisisel ? `<button class="duzenle-btn" id="kisiselDuzenleBtn" title="Tarifi Düzenle">Düzenle</button><button class="sil-btn" id="kisiselSilBtn" title="Tarifi Sil">Sil</button>` : ''}
               <button class="tema-btn" id="temaBtn" style="width:34px;height:34px;font-size:15px;" title="Tema Değiştir">${aktifTema === 'koyu' ? '☀' : '☾'}</button>
               <button class="detay-fav-btn ${fav ? 'aktif' : ''}" id="detayFavBtn">
                 ${fav ? '♥ Favorilerde' : '♡ Favorile'}
@@ -1747,6 +1854,14 @@
           };
         }
 
+        const duzenleBtn = document.getElementById('kisiselDuzenleBtn');
+        if (duzenleBtn) {
+          duzenleBtn.onclick = () => {
+            duzenlenecekTarifId = seciliTarif.id;
+            aktifModal = 'duzenle';
+            modalCiz();
+          };
+        }
         const silBtn = document.getElementById('kisiselSilBtn');
         if (silBtn) {
           silBtn.onclick = () => {
@@ -1835,6 +1950,14 @@
               zmnDurum.textContent = 'Çayın hazır! Afiyet olsun.';
               bipSesiCal();
               bildirimGonder('Çayın Hazır!', `${seciliTarif.baslik} demlendi. Afiyet olsun.`);
+              demlemeGecmisi.unshift({
+                id: seciliTarif.id,
+                baslik: seciliTarif.baslik,
+                dk,
+                tarih: new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+              });
+              demlemeGecmisi = demlemeGecmisi.slice(0, 25);
+              yazJSON('bitki_demleme_gecmisi', demlemeGecmisi);
             }
           }, 1000);
         };
@@ -1938,7 +2061,14 @@
             </div>
           </section>
 
-          <section class="liste" id="listeKapsayici"></section>
+          ${!yukleniyor ? `
+            <div class="ozet-serit">
+              <button class="ozet-hap" id="istatistikBtn">☕ Bugün: <strong>${demlemeGecmisi.filter(g => g.tarih && g.tarih.startsWith(new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }))).length}</strong> · Toplam: <strong>${demlemeGecmisi.length}</strong></button>
+              <button class="ozet-hap" id="gorunumBtn">${kompaktGorunum ? '⊞ Detaylı' : '☰ Kompakt'}</button>
+              <button class="sans-btn" id="sansBtn">🎲 Şansımı Dene</button>
+            </div>
+          ` : ''}
+          <section class="liste ${kompaktGorunum ? 'kompakt' : ''}" id="listeKapsayici"></section>
         </main>
       `;
 
@@ -2008,6 +2138,35 @@
         aktifModal = 'alisveris';
         modalCiz();
       };
+
+      const istBtn = document.getElementById('istatistikBtn');
+      if (istBtn) {
+        istBtn.onclick = () => {
+          aktifModal = 'istatistik';
+          modalCiz();
+        };
+      }
+
+      const gorBtn = document.getElementById('gorunumBtn');
+      if (gorBtn) {
+        gorBtn.onclick = () => {
+          kompaktGorunum = !kompaktGorunum;
+          yazJSON('bitki_kompakt', kompaktGorunum);
+          ekraniCiz();
+        };
+      }
+
+      const sansBtn = document.getElementById('sansBtn');
+      if (sansBtn) {
+        sansBtn.onclick = () => {
+          const havuz = filtrelenmisTarifler();
+          const adaylar = havuz.length ? havuz : tarifler;
+          if (!adaylar.length) return;
+          const secilen = adaylar[Math.floor(Math.random() * adaylar.length)];
+          toastGoster(`Öneri: ${secilen.baslik}`);
+          tarifAc(secilen);
+        };
+      }
 
       listeyiGuncelle();
       modalCiz();
@@ -2107,7 +2266,130 @@
           toastGoster('Yeni tarif eklendi!');
           ekraniCiz();
         };
-      } else if (aktifModal === 'alisveris') {
+      } else if (aktifModal === 'duzenle') {
+        const mevcut = kisiselTarifler.find(t => String(t.id) === String(duzenlenecekTarifId));
+        if (!mevcut) { aktifModal = null; return; }
+        katman.innerHTML = `
+          <div class="modal-kutu">
+            <div class="modal-baslik-satir">
+              <h2>Tarifi Düzenle</h2>
+              <button class="geri-btn" id="modalKapat">×</button>
+            </div>
+            <div class="form-alan">
+              <label>Çay / Karışım Adı *</label>
+              <input class="form-input" id="fBaslik" value="${escapeHtml(mevcut.baslik)}" />
+            </div>
+            <div class="form-ikili">
+              <div class="form-alan">
+                <label>Etki Alanı</label>
+                <input class="form-input" id="fEtki" value="${escapeHtml(mevcut.etki_alani)}" />
+              </div>
+              <div class="form-alan">
+                <label>Demleme (dk)</label>
+                <input class="form-input" id="fDk" type="number" min="1" max="60" value="${escapeHtml(mevcut.demleme_dk)}" />
+              </div>
+            </div>
+            <div class="form-ikili">
+              <div class="form-alan">
+                <label>Sıcaklık</label>
+                <input class="form-input" id="fSicaklik" value="${escapeHtml(mevcut.sicaklik)}" />
+              </div>
+              <div class="form-alan">
+                <label>Kafein Durumu</label>
+                <select class="form-select" id="fKafein">
+                  <option value="true" ${mevcut.kafeinsiz ? 'selected' : ''}>Kafeinsiz</option>
+                  <option value="false" ${!mevcut.kafeinsiz ? 'selected' : ''}>Kafeinli</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-alan">
+              <label>Malzemeler *</label>
+              <textarea class="form-textarea" id="fMalzeme">${escapeHtml((mevcut.malzemeler || '').replace(/•\s*/g, ''))}</textarea>
+            </div>
+            <div class="form-alan">
+              <label>Hazırlanışı</label>
+              <textarea class="form-textarea" id="fHazirlanis">${escapeHtml(mevcut.hazirlanis || '')}</textarea>
+            </div>
+            <button class="zmn-btn zmn-btn-ana" id="fGuncelleBtn" style="width:100%;">Değişiklikleri Kaydet</button>
+          </div>
+        `;
+        document.body.appendChild(katman);
+        document.getElementById('modalKapat').onclick = () => { aktifModal = null; modalCiz(); };
+        document.getElementById('fGuncelleBtn').onclick = () => {
+          const baslik = document.getElementById('fBaslik').value.trim();
+          const malzemeler = document.getElementById('fMalzeme').value.trim();
+          if (!baslik || !malzemeler) { toastGoster('Başlık ve malzemeler zorunludur.'); return; }
+          mevcut.baslik = baslik;
+          mevcut.etki_alani = document.getElementById('fEtki').value.trim() || 'Kişisel Karışım';
+          mevcut.demleme_dk = parseInt(document.getElementById('fDk').value, 10) || 7;
+          mevcut.sicaklik = document.getElementById('fSicaklik').value.trim() || '90°C';
+          mevcut.kafeinsiz = document.getElementById('fKafein').value === 'true';
+          mevcut.malzemeler = malzemeler.split('\n').map(s => s.trim()).filter(Boolean).map(s => s.startsWith('•') ? s : '• ' + s).join('\n');
+          mevcut.hazirlanis = document.getElementById('fHazirlanis').value.trim();
+          yazJSON('bitki_kisisel_tarifler', kisiselTarifler);
+          tarifler = tarifler.map(t => String(t.id) === String(mevcut.id) ? mevcut : t);
+          seciliTarif = mevcut;
+          aktifModal = null;
+          toastGoster('Tarif güncellendi!');
+          ekraniCiz();
+        };
+      } else if (aktifModal === 'istatistik') {
+        katman.innerHTML = `
+          <div class="modal-kutu">
+            <div class="modal-baslik-satir">
+              <h2>Demleme Geçmişi &amp; Yedek</h2>
+              <button class="geri-btn" id="modalKapat">×</button>
+            </div>
+            <div class="buton-grup-2" style="margin-top:0;">
+              <button class="kopyala-btn" id="jsonIndirBtn" style="margin-top:0;">Yedek İndir (JSON)</button>
+              <label class="kopyala-btn" style="margin-top:0;text-align:center;">
+                Yedek Yükle
+                <input type="file" id="jsonYukleInput" accept="application/json" style="display:none;" />
+              </label>
+            </div>
+            <div class="yedek-kutu">
+              Favoriler, kişisel notlar ve özel tariflerin tek JSON dosyasında dışa aktarılır veya geri yüklenir.
+            </div>
+            <ul class="gecmis-liste">
+              ${demlemeGecmisi.length ? demlemeGecmisi.map(g => `
+                <li><span><strong>${escapeHtml(g.baslik)}</strong> (${g.dk} dk)</span><span>${escapeHtml(g.tarih || '')}</span></li>
+              `).join('') : '<li style="justify-content:center;color:var(--text-muted);">Henüz tamamlanan demleme kaydı yok.</li>'}
+            </ul>
+          </div>
+        `;
+        document.body.appendChild(katman);
+        document.getElementById('modalKapat').onclick = () => { aktifModal = null; modalCiz(); };
+        document.getElementById('jsonIndirBtn').onclick = () => {
+          const paket = { favoriler, kisiselNotlar, kisiselTarifler, demlemeGecmisi };
+          const blob = new Blob([JSON.stringify(paket, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'bitki-cayi-yedek.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          toastGoster('JSON yedeği indirildi!');
+        };
+        document.getElementById('jsonYukleInput').onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const veri = JSON.parse(String(reader.result || '{}'));
+              if (Array.isArray(veri.favoriler)) { favoriler = veri.favoriler; yazJSON('bitki_favoriler', favoriler); }
+              if (veri.kisiselNotlar && typeof veri.kisiselNotlar === 'object') { kisiselNotlar = veri.kisiselNotlar; yazJSON('bitki_kisisel_notlar', kisiselNotlar); }
+              if (Array.isArray(veri.kisiselTarifler)) { kisiselTarifler = veri.kisiselTarifler; yazJSON('bitki_kisisel_tarifler', kisiselTarifler); }
+              if (Array.isArray(veri.demlemeGecmisi)) { demlemeGecmisi = veri.demlemeGecmisi; yazJSON('bitki_demleme_gecmisi', demlemeGecmisi); }
+              aktifModal = null;
+              toastGoster('Yedek başarıyla geri yüklendi!');
+              verileriYukle();
+            } catch {
+              toastGoster('Geçersiz JSON dosyası.');
+            }
+          };
+          reader.readAsText(file);
+        };
         const favTarifler = tarifler.filter(t => favoriler.includes(String(t.id)));
         const benzersizMalzemeler = [...new Set(
           favTarifler.flatMap(t => malzemeSatirlariniOlcekle(t.malzemeler, 1))
